@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MO — Projects</title>
+  <meta name="description" content="Featured projects by Mohamed Ouzzat — a curated selection of web apps, APIs and ServiceNow solutions.">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="shared.css">
+  <style>
+    .projects-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s cubic-bezier(0.16,1,0.3,1), box-shadow 0.3s;
+    }
+    .project-card:hover {
+      border-color: rgba(0,240,255,0.2);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(0,240,255,0.06);
+    }
+    .project-card:focus-within {
+      border-color: var(--accent);
+    }
+
+    .project-top { padding: 1.5rem 1.5rem 0; display: flex; justify-content: space-between; align-items: flex-start; }
+    .project-icon {
+      width: 44px; height: 44px; border-radius: 8px;
+      background: rgba(0,240,255,0.06);
+      border: 1px solid rgba(0,240,255,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; font-weight: 700;
+      color: var(--accent); font-family: var(--mono);
+    }
+    .project-status {
+      padding: 0.2rem 0.7rem; border-radius: 4px;
+      font-size: 0.65rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      font-family: var(--mono);
+    }
+    .status-public { background: rgba(0,255,136,0.08); color: var(--green); border: 1px solid rgba(0,255,136,0.15); }
+    .status-wip { background: rgba(255,204,0,0.08); color: var(--yellow); border: 1px solid rgba(255,204,0,0.15); }
+
+    .project-body { padding: 1rem 1.5rem 1.5rem; }
+    .project-body h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.4rem; }
+    .project-body p {
+      font-size: 0.85rem; color: var(--text2); line-height: 1.7;
+      display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+      overflow: hidden; margin-bottom: 1rem;
+    }
+
+    .project-langs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .project-lang {
+      padding: 0.2rem 0.6rem; border-radius: 3px;
+      font-size: 0.72rem; font-weight: 500;
+      background: rgba(139,92,246,0.08); color: var(--accent2);
+      font-family: var(--mono);
+    }
+
+    .project-links { display: flex; gap: 0; border-top: 1px solid var(--border); }
+    .project-links a {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      gap: 0.4rem; padding: 0.8rem;
+      color: var(--text3); text-decoration: none;
+      font-size: 0.8rem; transition: color 0.2s, background 0.2s;
+    }
+    .project-links a:first-child { border-right: 1px solid var(--border); }
+    .project-links a:hover { color: var(--accent); background: rgba(0,240,255,0.03); }
+    .project-links a:focus-visible { outline-offset: -2px; }
+
+    .loading-state { grid-column: 1 / -1; text-align: center; padding: 4rem 2rem; color: var(--text3); }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite; margin: 0 auto 1rem;
+    }
+
+    .error-state {
+      grid-column: 1 / -1;
+      text-align: center; padding: 3rem 2rem;
+    }
+    .error-state svg { margin-bottom: 1rem; opacity: 0.4; }
+    .error-state h3 { font-size: 1.1rem; font-weight: 700; margin-bottom: 0.3rem; }
+    .error-state p { font-size: 0.85rem; color: var(--text2); margin-bottom: 1.2rem; }
+
+    @media (max-width: 768px) { .projects-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<nav role="navigation" aria-label="Main navigation">
+  <div class="nav-inner">
+    <a href="index.html" class="logo" aria-label="Home page">MO<span class="blink">_</span></a>
+    <div class="nav-links" role="list">
+      <a href="index.html" role="listitem">Home</a>
+      <a href="projects.html" class="active" role="listitem" aria-current="page">Projects</a>
+      <a href="skills.html" role="listitem">Skills</a>
+      <a href="contact.html" role="listitem">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<main id="main-content">
+  <div class="page-header">
+    <div class="section-tag">// ./projects</div>
+    <h1>Featured <span class="gradient-text">Projects</span></h1>
+    <p>A curated selection of projects I've built. Live data from GitHub.</p>
+  </div>
+
+  <section class="section" aria-label="Project list">
+    <div class="section-inner">
+      <div class="projects-grid" id="projectsGrid" role="list">
+        <div class="loading-state" role="status" aria-label="Loading projects">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Loading projects from GitHub...</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer role="contentinfo">
+  <div class="footer-inner">
+    <p>&copy; 2026 Mohamed Ouzzat</p>
+    <div class="footer-links">
+      <a href="https://github.com/2003GG" target="_blank" rel="noopener noreferrer" aria-label="GitHub profile">GitHub</a>
+      <a href="https://www.linkedin.com/in/mohamed-ouzzat-0aa656343/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile">LinkedIn</a>
+      <a href="mailto:mohamadzat6@gmail.com" aria-label="Send email">Email</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const projectsGrid = document.getElementById('projectsGrid');
+
+  const langColors = {
+    JavaScript: '#f1e05a', TypeScript: '#3178c6', Python: '#3572a5',
+    PHP: '#4F5D95', HTML: '#e34c26', CSS: '#563d7c',
+    Shell: '#89e051', Blade: '#f7523f', Java: '#b07219',
+    Ruby: '#701516', Go: '#00ADD8', Rust: '#dea584',
+  };
+
+  async function fetchProjects() {
+    try {
+      const res = await fetch('https://api.github.com/users/2003GG/repos?per_page=20&sort=updated&type=public');
+      if (!res.ok) throw new Error('API error');
+      const repos = await res.json();
+      renderProjects(repos);
+    } catch {
+      projectsGrid.innerHTML = '';
+      renderFallback();
+    }
+  }
+
+  function renderProjects(repos) {
+    if (!repos || repos.length === 0) { renderFallback(); return; }
+    projectsGrid.innerHTML = '';
+    repos.slice(0, 8).forEach(repo => {
+      const lang = repo.language || 'Other';
+      const color = langColors[lang] || '#6b7280';
+      const desc = repo.description || 'No description provided.';
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      card.setAttribute('role', 'listitem');
+      card.innerHTML = `
+        <div class="project-top">
+          <div class="project-icon" aria-hidden="true">${repo.name[0].toUpperCase()}</div>
+          <span class="project-status status-public">${repo.visibility}</span>
+        </div>
+        <div class="project-body">
+          <h3>${repo.name}</h3>
+          <p>${escHtml(desc)}</p>
+          <div class="project-langs">
+            <span class="project-lang" style="border-left:3px solid ${color}">${lang}</span>
+            ${(repo.topics || []).slice(0, 3).map(t => `<span class="project-lang">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="project-links">
+          <a href="${repo.html_url}" target="_blank" rel="noopener noreferrer" aria-label="View source code on GitHub">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z"/></svg>
+            Code
+          </a>
+          <a href="${repo.homepage || '#'}" target="_blank" rel="noopener noreferrer" aria-label="${repo.homepage ? 'View live demo' : 'View details'}">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15,3 21,3 21,9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            ${repo.homepage ? 'Live' : 'Details'}
+          </a>
+        </div>
+      `;
+      projectsGrid.appendChild(card);
+    });
+  }
+
+  function renderFallback() {
+    const data = [
+      { name: 'EasyColoc', desc: 'Web app for tracking shared expenses and splitting debts between roommates.', lang: 'Laravel' },
+      { name: 'ITSM Automation Suite', desc: 'Automated incident routing and escalation using Flow Designer and Business Rules on ServiceNow.', lang: 'ServiceNow' },
+      { name: 'RESTful API with Sanctum', desc: 'Production-ready REST API with Laravel Sanctum, resource collections, rate limiting, and multi-tenant support.', lang: 'Laravel' },
+      { name: 'Service Portal Widget', desc: 'Custom Service Portal widget for self-service request tracking with AngularJS and GlideRecord.', lang: 'ServiceNow' },
+      { name: 'Auth System Boilerplate', desc: 'Multi-role auth system with Laravel Breeze, email verification, 2FA, and permission gates.', lang: 'PHP' },
+      { name: 'UI Component Kit', desc: 'Personal UI component library with reusable buttons, modals, cards, and form elements.', lang: 'CSS' },
+    ];
+    projectsGrid.innerHTML = '';
+    data.forEach(p => {
+      const card = document.createElement('div');
+      card.className = 'project-card';
+      card.setAttribute('role', 'listitem');
+      card.innerHTML = `
+        <div class="project-top">
+          <div class="project-icon" aria-hidden="true">${p.name[0]}</div>
+          <span class="project-status status-public">public</span>
+        </div>
+        <div class="project-body">
+          <h3>${p.name}</h3>
+          <p>${p.desc}</p>
+          <div class="project-langs"><span class="project-lang">${p.lang}</span></div>
+        </div>
+        <div class="project-links">
+          <a href="#">View Details</a>
+          <a href="#">Source</a>
+        </div>
+      `;
+      projectsGrid.appendChild(card);
+    });
+  }
+
+  function escHtml(str) { const d = document.createElement('div'); d.textContent = str; return d.innerHTML; }
+
+  fetchProjects();
+</script>
+
+</body>
+</html>
